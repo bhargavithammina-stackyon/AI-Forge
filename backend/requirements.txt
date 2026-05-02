@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+asyncpg
+python-dotenv
+httpx
+openai
+chromadb
+langchain
+langchain-openai
+langchain-core
+langchain-google-genai
+pydantic-settings
+email-validator
+bcrypt
+PyJWT

@@ -14,7 +14,10 @@ Run [backend/supabase_schema.sql](backend/supabase_schema.sql) in Supabase SQL e
 ```powershell
 cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+
+
+.\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001 --app-dir C:\\AI_Forge\\backend --env-file C:\\AI_Forge\\backend\\.env
 ```
 
 Required env keys in [backend/.env](backend/.env):
@@ -36,6 +39,7 @@ npm run dev
 Required env keys in `frontend/.env`:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
+- `VITE_API_BASE` (set to `http://127.0.0.1:8001`)
 
 Use [frontend/.env.example](frontend/.env.example) as template.
 

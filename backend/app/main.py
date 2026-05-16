@@ -3,6 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
+from app.api.dataframe_agent import router as dataframe_agent_router
+from app.api.research import router as research_router
+from app.api.research_mcp import router as research_mcp_router
+from app.api.sql_assistant import router as sql_assistant_router
+from app.api.tictactoe import router as tictactoe_router
+from app.api import mcp
 from app.core.config import settings
 from app.db.bootstrap import ensure_auth_tables
 from app.db.session import close_pool
@@ -34,3 +40,9 @@ async def shutdown_cleanup() -> None:
 
 app.include_router(auth_router)
 app.include_router(chat_router)
+app.include_router(sql_assistant_router)
+app.include_router(dataframe_agent_router)
+app.include_router(research_router)
+app.include_router(research_mcp_router)
+app.include_router(tictactoe_router)
+app.include_router(mcp.router)

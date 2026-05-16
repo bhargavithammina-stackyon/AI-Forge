@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import { createThread, deleteThread, getThreadMessages, getThreads, sendThreadMessage, updateThread } from "../lib/apiClient";
+import { createThread, deleteThread, getThreadMessages, getThreads, sendThreadMessage, sendThreadMessageStream, updateThread, uploadFile } from "../lib/apiClient";
 import { getAccessToken, signOut, getCurrentUser as getCurrentUserFromStorage } from "../lib/auth";
-import { AuthUser, ChatMessage, ChatThread } from "../types/chat";
+import { Attachment, AuthUser, ChatMessage, ChatThread } from "../types/chat";
 
 export function useChat() {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -14,6 +14,7 @@ export function useChat() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [modelName, setModelName] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const messagesCacheRef = useRef<Record<string, ChatMessage[]>>({});
   const selectedThreadIdRef = useRef("");
@@ -38,6 +39,7 @@ export function useChat() {
       setThreads([]);
       setMessages([]);
       setActiveThreadId("");
+      setAttachments([]);
       messagesCacheRef.current = {};
       return;
     }
@@ -80,6 +82,7 @@ export function useChat() {
     setActiveThreadId(threadId);
     selectedThreadIdRef.current = threadId;
     setError("");
+    setAttachments([]); // Clear attachments when switching threads
 
     const cached = messagesCacheRef.current[threadId];
     if (cached) {
@@ -103,20 +106,91 @@ export function useChat() {
     await selectThread(created.id);
   };
 
-  const send = async (event?: FormEvent) => {
-    event?.preventDefault();
-    const message = prompt.trim();
+  const handleFileUpload = async (file: File): Promise<Attachment | null> => {
+    if (!accessToken) {
+      throw new Error("No access token");
+    }
+    try {
+      const uploadResponse = await uploadFile(accessToken, file);
+      return {
+        file_id: uploadResponse.file_id,
+        file_name: uploadResponse.file_name,
+        file_type: uploadResponse.file_type,
+        file_url: uploadResponse.file_url,
+        file_size: uploadResponse.file_size,
+      };
+    } catch (err) {
+      const errMessage = err instanceof Error ? err.message : "Failed to upload file";
+      throw new Error(errMessage);
+    }
+  };
+
+  const sendMessagePayload = async (message: string, outgoingAttachments: Attachment[], useStreaming: boolean = true) => {
     if (!message || loading || !accessToken || !activeThreadId) return;
 
     setPrompt("");
+    setAttachments([]);
     setError("");
     setLoading(true);
 
+    const now = new Date().toISOString();
+    const tempUserId = `temp-user-${Date.now()}`;
+    const tempAssistantId = `temp-assistant-${Date.now()}`;
+    const tempUserMessage: ChatMessage = {
+      id: tempUserId,
+      thread_id: activeThreadId,
+      role: "user",
+      content: message,
+      created_at: now,
+      attachments: outgoingAttachments,
+    };
+    const tempAssistantMessage: ChatMessage = {
+      id: tempAssistantId,
+      thread_id: activeThreadId,
+      role: "assistant",
+      content: "",
+      created_at: now,
+      attachments: [],
+      citations: [],
+    };
+
+    setMessages((prev) => {
+      const updated = [...prev, tempUserMessage, tempAssistantMessage];
+      messagesCacheRef.current[activeThreadId] = updated;
+      return updated;
+    });
+    scrollToBottom();
+
     try {
-      const payload = await sendThreadMessage(accessToken, activeThreadId, message);
+      const payload = useStreaming
+        ? await sendThreadMessageStream(
+            accessToken,
+            activeThreadId,
+            message,
+            outgoingAttachments,
+            (delta) => {
+              setMessages((prev) => {
+                const updated = prev.map((item) =>
+                  item.id === tempAssistantId ? { ...item, content: (item.content || "") + delta } : item
+                );
+                messagesCacheRef.current[activeThreadId] = updated;
+                return updated;
+              });
+            }
+          )
+        : await sendThreadMessage(accessToken, activeThreadId, message, outgoingAttachments);
+
       setModelName(payload.model);
       setMessages((prev) => {
-        const updatedMessages = [...prev, payload.user_message, payload.assistant_message];
+        const updatedMessages = prev.map((item) => {
+          if (item.id === tempUserId) {
+            return payload.user_message;
+          }
+          if (item.id === tempAssistantId) {
+            return payload.assistant_message;
+          }
+          return item;
+        });
         messagesCacheRef.current[payload.thread_id] = updatedMessages;
         return updatedMessages;
       });
@@ -129,10 +203,28 @@ export function useChat() {
     } catch (err) {
       const errMessage = err instanceof Error ? err.message : "Unknown error";
       setError(`Request failed: ${errMessage}`);
+      setMessages((prev) => {
+        const updated = prev.filter((item) => item.id !== tempAssistantId);
+        messagesCacheRef.current[activeThreadId] = updated;
+        return updated;
+      });
     } finally {
       setLoading(false);
       scrollToBottom();
     }
+  };
+
+  const send = async (event?: FormEvent) => {
+    event?.preventDefault();
+    const message = prompt.trim();
+    await sendMessagePayload(message, attachments);
+  };
+
+  const generateImage = async (event?: FormEvent) => {
+    event?.preventDefault();
+    const imagePrompt = prompt.trim();
+    if (!imagePrompt) return;
+    await sendMessagePayload(`/image ${imagePrompt}`, [], false);
   };
 
   const logout = async () => {
@@ -202,8 +294,13 @@ export function useChat() {
     modelName,
     canSend,
     send,
+    generateImage,
     messagesRef,
     logout,
     refreshSession,
+    attachments,
+    setAttachments,
+    handleFileUpload,
+    setError,
   };
 }

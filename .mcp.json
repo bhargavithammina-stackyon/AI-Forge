@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "arxiv": {
+      "command": "c:/AI_Forge/.venv/Scripts/arxiv-mcp-server.exe",
+      "args": [
+        "--storage-path",
+        "C:/AI_Forge/backend/arxiv_registry_storage"
+      ]
+    }
+  }
+}

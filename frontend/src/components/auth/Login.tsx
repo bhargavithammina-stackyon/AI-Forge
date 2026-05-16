@@ -177,18 +177,22 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
         : "bg-green-500";
 
   return (
-    <main className="mx-auto mt-8 max-w-md rounded-2xl border border-forest-900/10 bg-white/90 p-6 shadow-lg md:mt-16">
+    <main className="mx-auto mt-8 max-w-lg rounded-3xl border border-forest-900/10 bg-white/85 p-7 shadow-[0_28px_70px_-32px_rgba(7,38,28,0.55)] backdrop-blur-md fade-in-up md:mt-14">
+      <div className="mb-5 inline-flex items-center rounded-full border border-forest-200 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-forest-700">
+        Enterprise Workspace
+      </div>
+
       {/* Header */}
-      <div className="mb-6 text-center">
-        <h1 className="text-3xl font-bold text-forest-900">Secure Access Portal</h1>
-        <p className="mt-1 text-sm text-forest-800/70">
+      <div className="mb-7 text-center">
+        <h1 className="text-4xl font-bold text-forest-900">Secure Access Portal</h1>
+        <p className="mt-2 text-sm text-forest-800/80">
           {mode === "login" ? "Sign in to your account" : "Create your account"}
         </p>
       </div>
 
       {/* Error message */}
       {(localError || error) && (
-        <div className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
           {localError || error}
         </div>
       )}
@@ -204,7 +208,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
               placeholder={`name@${allowedDomain}`}
-              className="mt-1 w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+              className="mt-1 w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
               disabled={loading}
               autoComplete="new-password"
               name="login_email_no_autofill"
@@ -220,7 +224,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+                className="w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
                 disabled={loading}
                 autoComplete="new-password"
                 name="login_password_no_autofill"
@@ -239,7 +243,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
           <button
             type="submit"
             disabled={loading || !loginEmail || !loginPassword}
-            className="w-full rounded-lg bg-forest-600 px-4 py-2 font-semibold text-white transition hover:bg-forest-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-forest-600 to-forest-700 px-4 py-2.5 font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -256,7 +260,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
-            className="w-full rounded-lg border border-forest-900/20 px-4 py-2 font-semibold text-forest-900 transition hover:bg-forest-50 disabled:opacity-60"
+            className="w-full rounded-xl border border-forest-900/20 bg-white/80 px-4 py-2.5 font-semibold text-forest-900 transition hover:bg-forest-50 disabled:opacity-60"
           >
             {googleLoading ? "Signing in with Google..." : "Sign in with Google"}
           </button>
@@ -287,7 +291,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="John Doe"
-              className="mt-1 w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+              className="mt-1 w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
               disabled={loading}
               autoComplete="new-password"
               name="signup_name_no_autofill"
@@ -302,7 +306,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
               value={signupEmail}
               onChange={(e) => setSignupEmail(e.target.value)}
               placeholder={`name@${allowedDomain}`}
-              className="mt-1 w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+              className="mt-1 w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
               disabled={loading}
               autoComplete="new-password"
               name="signup_email_no_autofill"
@@ -317,7 +321,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
               value={signupEmailConfirm}
               onChange={(e) => setSignupEmailConfirm(e.target.value)}
               placeholder={`name@${allowedDomain}`}
-              className="mt-1 w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+              className="mt-1 w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
               disabled={loading}
               autoComplete="new-password"
               name="signup_email_confirm_no_autofill"
@@ -338,7 +342,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
                 placeholder="Create a strong password"
                 autoComplete="new-password"
                 name="signup_password_no_autofill"
-                className="w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+                className="w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
                 disabled={loading}
               />
               <button
@@ -388,7 +392,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter your password"
-                className="w-full rounded-lg border border-forest-900/20 px-4 py-2 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
+                className="w-full rounded-xl border border-forest-900/20 bg-white/75 px-4 py-2.5 text-sm focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20"
                 disabled={loading}
                 autoComplete="new-password"
                 name="signup_confirm_password_no_autofill"
@@ -410,7 +414,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
           <button
             type="submit"
             disabled={loading || !fullName || !signupEmail || !signupEmailConfirm || !signupPassword || !confirmPassword}
-            className="w-full rounded-lg bg-forest-600 px-4 py-2 font-semibold text-white transition hover:bg-forest-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-forest-600 to-forest-700 px-4 py-2.5 font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
           >
             {loading ? "Creating account..." : "Create Account"}
           </button>
@@ -427,7 +431,7 @@ export function Login({ onLogin, onSignup, error }: LoginProps) {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
-            className="w-full rounded-lg border border-forest-900/20 px-4 py-2 font-semibold text-forest-900 transition hover:bg-forest-50 disabled:opacity-60"
+            className="w-full rounded-xl border border-forest-900/20 bg-white/80 px-4 py-2.5 font-semibold text-forest-900 transition hover:bg-forest-50 disabled:opacity-60"
           >
             {googleLoading ? "Signing in with Google..." : "Sign up with Google"}
           </button>

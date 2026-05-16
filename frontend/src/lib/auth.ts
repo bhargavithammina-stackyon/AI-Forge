@@ -13,9 +13,42 @@ interface AuthResponse {
   };
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
+const API_BASE_KEY = "stackyon_api_base";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8001";
 const TOKEN_KEY = "stackyon_auth_token";
 const USER_KEY = "stackyon_auth_user";
+
+function getApiCandidates(): string[] {
+  const stored = localStorage.getItem(API_BASE_KEY);
+  const candidates = [
+    API_BASE,
+    stored,
+    "http://127.0.0.1:8001",
+    "http://localhost:8001",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+  ].filter(Boolean) as string[];
+
+  return [...new Set(candidates)];
+}
+
+async function fetchAuthWithFallback(path: string, init: RequestInit): Promise<Response> {
+  let lastError: unknown;
+
+  for (const base of getApiCandidates()) {
+    try {
+      const response = await fetch(`${base}${path}`, init);
+      localStorage.setItem(API_BASE_KEY, base);
+      return response;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Unable to reach backend API");
+}
 
 /**
  * Sign up a new user with email and password.
@@ -27,7 +60,7 @@ export async function signUpWithPassword(
   confirmPassword: string
 ): Promise<Error | null> {
   try {
-    const response = await fetch(`${API_BASE}/api/auth/signup`, {
+    const response = await fetchAuthWithFallback(`/api/auth/signup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -53,6 +86,9 @@ export async function signUpWithPassword(
 
     return null;
   } catch (err) {
+    if (err instanceof Error && err.message.toLowerCase().includes("fetch")) {
+      return new Error("Backend API is unreachable. Start backend server and retry.");
+    }
     return err instanceof Error ? err : new Error("Signup failed");
   }
 }
@@ -62,7 +98,7 @@ export async function signUpWithPassword(
  */
 export async function signInWithPassword(email: string, password: string): Promise<Error | null> {
   try {
-    const response = await fetch(`${API_BASE}/api/auth/login`, {
+    const response = await fetchAuthWithFallback(`/api/auth/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -86,6 +122,9 @@ export async function signInWithPassword(email: string, password: string): Promi
 
     return null;
   } catch (err) {
+    if (err instanceof Error && err.message.toLowerCase().includes("fetch")) {
+      return new Error("Backend API is unreachable. Start backend server and retry.");
+    }
     return err instanceof Error ? err : new Error("Login failed");
   }
 }
@@ -143,7 +182,7 @@ export async function signInWithGoogle(): Promise<Error | null> {
  */
 export async function exchangeGoogleToken(idToken: string): Promise<Error | null> {
   try {
-    const response = await fetch(`${API_BASE}/api/auth/google`, {
+    const response = await fetchAuthWithFallback(`/api/auth/google`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -166,6 +205,9 @@ export async function exchangeGoogleToken(idToken: string): Promise<Error | null
 
     return null;
   } catch (err) {
+    if (err instanceof Error && err.message.toLowerCase().includes("fetch")) {
+      return new Error("Backend API is unreachable. Start backend server and retry.");
+    }
     return err instanceof Error ? err : new Error("Token exchange failed");
   }
 }

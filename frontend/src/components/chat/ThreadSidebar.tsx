@@ -49,24 +49,36 @@ export function ThreadSidebar({
   };
 
   return (
-    <aside className="hidden w-64 flex-col border-r border-forest-900/10 bg-white/70 p-4 lg:flex">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-forest-900">Threads</h2>
-        <button
-          className="rounded bg-forest-600 px-2 py-1 text-xs font-semibold text-white"
-          onClick={onCreateThread}
-          type="button"
-        >
-          New
-        </button>
+    <aside className="hidden w-72 flex-col border-r border-forest-900/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(240,249,245,0.86))] p-4 lg:flex">
+      <div className="mb-3 rounded-2xl border border-forest-200/80 bg-white/75 p-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-forest-900">Threads</h2>
+          <button
+            className="rounded-full bg-forest-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-105"
+            onClick={onCreateThread}
+            type="button"
+          >
+            New
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-forest-700/80">Pin your key conversations for demos and stakeholder walkthroughs.</p>
       </div>
-      <div className="mt-3 flex flex-1 flex-col gap-2 overflow-y-auto">
+
+      <div className="flex flex-1 flex-col gap-2 overflow-y-auto pr-1">
+        {threads.length === 0 && (
+          <div className="rounded-xl border border-dashed border-forest-300 bg-white/70 px-3 py-6 text-center text-xs text-forest-700">
+            No threads yet. Create your first workspace conversation.
+          </div>
+        )}
+
         {threads.map((thread) => (
           <div
             key={thread.id}
             className={cn(
-              "group flex items-center rounded px-3 py-2",
-              activeThreadId === thread.id ? "bg-forest-100" : "bg-white hover:bg-forest-50"
+              "group flex items-center gap-2 rounded-xl border px-3 py-2.5 transition",
+              activeThreadId === thread.id
+                ? "border-forest-500/40 bg-forest-100/85 shadow-sm"
+                : "border-transparent bg-white/80 hover:border-forest-300 hover:bg-white"
             )}
             onMouseEnter={() => setHoveredThreadId(thread.id)}
             onMouseLeave={() => setHoveredThreadId(null)}
@@ -78,7 +90,7 @@ export function ThreadSidebar({
                   value={editingTitle}
                   onChange={(e) => setEditingTitle(e.target.value)}
                   autoFocus
-                  className="flex-1 rounded border border-forest-600 px-2 py-1 text-xs focus:outline-none"
+                  className="flex-1 rounded-md border border-forest-500 px-2 py-1 text-xs focus:outline-none"
                   onBlur={(e) => {
                     if (e.currentTarget.value.trim()) {
                       handleSaveEdit(thread.id, e as unknown as FormEvent);
@@ -93,12 +105,12 @@ export function ThreadSidebar({
                 <button
                   type="button"
                   onClick={() => onSelectThread(thread.id)}
-                  className="flex-1 truncate text-left text-sm text-forest-800"
+                  className="flex-1 truncate text-left text-sm font-medium text-forest-800"
                 >
                   {thread.title || "Untitled"}
                 </button>
                 {(hoveredThreadId === thread.id || onRenameThread || onDeleteThread) && (
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100">
+                  <div className="flex gap-1 opacity-0 transition group-hover:opacity-100">
                     {onRenameThread && (
                       <button
                         type="button"

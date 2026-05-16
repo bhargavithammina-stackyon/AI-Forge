@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from app.db.session import get_connection
@@ -75,34 +76,65 @@ async def create_thread(user_id: str, title: str | None = None) -> dict[str, Any
 async def list_messages(user_id: str, thread_id: str) -> list[dict[str, Any]]:
     conn = await get_connection()
     try:
-        rows = await conn.fetch(
-            """
-            select m.id::text, m.thread_id::text, m.role, m.content, m.created_at
-            from chat_messages m
-            join chat_threads t on t.id = m.thread_id
-            where m.thread_id = $1::uuid and t.user_id = $2
-            order by m.created_at asc
-            """,
-            thread_id,
-            user_id,
-        )
-        return [dict(row) for row in rows]
+        # Try to fetch with attachments column, fall back if it doesn't exist
+        try:
+            rows = await conn.fetch(
+                """
+                select m.id::text, m.thread_id::text, m.role, m.content, m.created_at, 
+                       coalesce(m.attachments, '[]'::jsonb) as attachments
+                from chat_messages m
+                join chat_threads t on t.id = m.thread_id
+                where m.thread_id = $1::uuid and t.user_id = $2
+                order by m.created_at asc
+                """,
+                thread_id,
+                user_id,
+            )
+        except Exception:
+            # Fallback if attachments column doesn't exist yet
+            rows = await conn.fetch(
+                """
+                select m.id::text, m.thread_id::text, m.role, m.content, m.created_at
+                from chat_messages m
+                join chat_threads t on t.id = m.thread_id
+                where m.thread_id = $1::uuid and t.user_id = $2
+                order by m.created_at asc
+                """,
+                thread_id,
+                user_id,
+            )
+            # Add empty attachments array to match expected schema
+            rows = [dict(row, attachments=[]) for row in rows]
+            return rows
+        
+        result = []
+        for row in rows:
+            r = dict(row)
+            if isinstance(r.get("attachments"), str):
+                r["attachments"] = json.loads(r["attachments"])
+            result.append(r)
+        return result
     finally:
         await conn.close()
 
 
-async def insert_message(thread_id: str, role: str, content: str) -> dict[str, Any]:
+async def insert_message(thread_id: str, role: str, content: str, attachments: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     conn = await get_connection()
     try:
+        # Default to empty list if no attachments
+        attachments_json = json.dumps(attachments or [], default=str)
+        
         row = await conn.fetchrow(
             """
-            insert into chat_messages (thread_id, role, content)
-            values ($1::uuid, $2, $3)
-            returning id::text, thread_id::text, role, content, created_at
+            insert into chat_messages (thread_id, role, content, attachments)
+            values ($1::uuid, $2, $3, $4::jsonb)
+            returning id::text, thread_id::text, role, content, created_at, 
+                      coalesce(attachments, '[]'::jsonb) as attachments
             """,
             thread_id,
             role,
             content,
+            attachments_json,
         )
         await conn.execute(
             """
@@ -112,7 +144,10 @@ async def insert_message(thread_id: str, role: str, content: str) -> dict[str, A
             """,
             thread_id,
         )
-        return dict(row)
+        r = dict(row)
+        if isinstance(r.get("attachments"), str):
+            r["attachments"] = json.loads(r["attachments"])
+        return r
     finally:
         await conn.close()
 
